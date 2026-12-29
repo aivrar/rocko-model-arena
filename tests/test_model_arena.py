@@ -28,7 +28,7 @@ class TestArena(unittest.TestCase):
         manifest = json.loads((ROOT / "rocko-app.json").read_text())
         assert manifest["tier"] == manifest["schema_version"] == 1
         assert manifest["permissions"] == ["data.read", "data.write"]
-        assert manifest["python"] == dict(entrypoint="src/main.py", requirements=[], allow_source_builds=False)
+        assert manifest["python"] == dict(version="3.11", entrypoint="src/main.py", requirements=[], allow_source_builds=False)
         assert len(manifest["description"]) <= 160
         names = set()
 
