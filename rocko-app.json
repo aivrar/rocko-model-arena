@@ -1,0 +1,872 @@
+{
+  "schema_version": 1,
+  "app_id": "rocko-model-arena",
+  "name": "Rocko Model Arena",
+  "version": "0.1.0",
+  "description": "Compare responses blind, vote on prompt suites and export local Elo scorecards.",
+  "tier": 1,
+  "uses_rocko_components": [],
+  "isolate_from_shared": false,
+  "python": {
+    "entrypoint": "src/main.py",
+    "requirements": [],
+    "allow_source_builds": false
+  },
+  "ui": {
+    "entrypoint": "ui/index.html"
+  },
+  "tools": [
+    {
+      "name": "arena_overview",
+      "description": "Count suites, matchups and votes.",
+      "handler": "python",
+      "permissions": [
+        "data.read"
+      ],
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "suites": {
+            "type": "integer"
+          },
+          "matchups": {
+            "type": "integer"
+          },
+          "voted": {
+            "type": "integer"
+          },
+          "blind": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "suite_list",
+      "description": "List reusable prompts.",
+      "handler": "python",
+      "permissions": [
+        "data.read"
+      ],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000
+          }
+        },
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "suites": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "prompt": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "total": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "suite_save",
+      "description": "Save or update a named prompt.",
+      "handler": "python",
+      "permissions": [
+        "data.read",
+        "data.write"
+      ],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "prompt"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "suite": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              },
+              "prompt": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "matchup_list",
+      "description": "Browse matches with blind responses first.",
+      "handler": "python",
+      "permissions": [
+        "data.read"
+      ],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000
+          }
+        },
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "matchups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "suite_id": {
+                  "type": "integer"
+                },
+                "prompt": {
+                  "type": "string"
+                },
+                "a": {
+                  "type": "object",
+                  "properties": {
+                    "model": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100
+                    },
+                    "response": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 7000
+                    },
+                    "local": {
+                      "type": "boolean"
+                    },
+                    "tps": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 10000000
+                    },
+                    "latency_ms": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 10000000
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "response"
+                  ]
+                },
+                "b": {
+                  "type": "object",
+                  "properties": {
+                    "model": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100
+                    },
+                    "response": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 7000
+                    },
+                    "local": {
+                      "type": "boolean"
+                    },
+                    "tps": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 10000000
+                    },
+                    "latency_ms": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 10000000
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "response"
+                  ]
+                },
+                "vote": {
+                  "type": "string",
+                  "enum": [
+                    "a",
+                    "b",
+                    "tie"
+                  ]
+                },
+                "blind": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "total": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "matchup_record",
+      "description": "Record two responses in random order.",
+      "handler": "python",
+      "permissions": [
+        "data.read",
+        "data.write"
+      ],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "suite_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "a": {
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "response": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 7000
+              },
+              "local": {
+                "type": "boolean"
+              },
+              "tps": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10000000
+              },
+              "latency_ms": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10000000
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "model",
+              "response",
+              "local",
+              "tps",
+              "latency_ms"
+            ]
+          },
+          "b": {
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "response": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 7000
+              },
+              "local": {
+                "type": "boolean"
+              },
+              "tps": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10000000
+              },
+              "latency_ms": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10000000
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "model",
+              "response",
+              "local",
+              "tps",
+              "latency_ms"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "suite_id",
+          "a",
+          "b"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "matchup": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "suite_id": {
+                "type": "integer"
+              },
+              "prompt": {
+                "type": "string"
+              },
+              "a": {
+                "type": "object",
+                "properties": {
+                  "model": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "response": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 7000
+                  },
+                  "local": {
+                    "type": "boolean"
+                  },
+                  "tps": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 10000000
+                  },
+                  "latency_ms": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 10000000
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "response"
+                ]
+              },
+              "b": {
+                "type": "object",
+                "properties": {
+                  "model": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "response": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 7000
+                  },
+                  "local": {
+                    "type": "boolean"
+                  },
+                  "tps": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 10000000
+                  },
+                  "latency_ms": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 10000000
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "response"
+                ]
+              },
+              "vote": {
+                "type": "string",
+                "enum": [
+                  "a",
+                  "b",
+                  "tie"
+                ]
+              },
+              "blind": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "matchup_vote",
+      "description": "Cast a final vote and reveal both models.",
+      "handler": "python",
+      "permissions": [
+        "data.read",
+        "data.write"
+      ],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "matchup_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "vote": {
+            "type": "string",
+            "enum": [
+              "a",
+              "b",
+              "tie"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "matchup_id",
+          "vote"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "matchup": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "suite_id": {
+                "type": "integer"
+              },
+              "prompt": {
+                "type": "string"
+              },
+              "a": {
+                "type": "object",
+                "properties": {
+                  "model": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "response": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 7000
+                  },
+                  "local": {
+                    "type": "boolean"
+                  },
+                  "tps": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 10000000
+                  },
+                  "latency_ms": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 10000000
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "response"
+                ]
+              },
+              "b": {
+                "type": "object",
+                "properties": {
+                  "model": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "response": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 7000
+                  },
+                  "local": {
+                    "type": "boolean"
+                  },
+                  "tps": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 10000000
+                  },
+                  "latency_ms": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 10000000
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "response"
+                ]
+              },
+              "vote": {
+                "type": "string",
+                "enum": [
+                  "a",
+                  "b",
+                  "tie"
+                ]
+              },
+              "blind": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "matchup_delete",
+      "description": "Delete a match from rating history.",
+      "handler": "python",
+      "permissions": [
+        "data.read",
+        "data.write"
+      ],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "matchup_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "matchup_id"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "deleted": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "leaderboard_get",
+      "description": "Rank models by replayed Elo.",
+      "handler": "python",
+      "permissions": [
+        "data.read"
+      ],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000
+          }
+        },
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "leaderboard": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "model": {
+                  "type": "string"
+                },
+                "elo": {
+                  "type": "number"
+                },
+                "games": {
+                  "type": "integer"
+                },
+                "wins": {
+                  "type": "integer"
+                },
+                "ties": {
+                  "type": "integer"
+                },
+                "tps": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 10000000
+                },
+                "latency_ms": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 10000000
+                },
+                "local": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "total": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "scorecard_export",
+      "description": "Export ranked results as Markdown or JSON.",
+      "handler": "python",
+      "permissions": [
+        "data.read"
+      ],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "format": {
+            "type": "string",
+            "enum": [
+              "markdown",
+              "json"
+            ]
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000
+          }
+        },
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "format": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  ],
+  "permissions": [
+    "data.read",
+    "data.write"
+  ],
+  "source": {
+    "kind": "local"
+  }
+}

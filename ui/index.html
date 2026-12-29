@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rocko Model Arena</title>
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header><div><small>ROCKO / EVALUATION LAB</small><h1>Model Arena</h1></div>
+<span id="counts">Connecting to Canvas…</span></header>
+<nav aria-label="Views">
+<button data-panel="arena">Blind Arena</button>
+<button data-panel="board">Elo Leaderboard</button>
+<button data-panel="runs">Prompt Suites &amp; New Run</button>
+<button data-panel="export">Export Scorecard</button>
+</nav>
+<p role="alert" id="error"></p>
+<main>
+<section id="arena">
+<div class="row"><select id="matches" aria-label="Matchup"></select>
+<label><input type="checkbox" id="diff"> Highlight unique words</label>
+<button id="remove">Delete</button></div>
+<div id="battle"></div>
+</section>
+<section id="board" hidden>
+<h2>Elo Leaderboard</h2>
+<p>Base 1500 · K 32 · Mean speed and latency across judged runs</p>
+<div id="ranks"></div>
+</section>
+<section id="runs" hidden>
+<h2>Prompt Suites &amp; New Run</h2>
+<label>Saved prompt<select id="suites"></select></label>
+<form id="suite">
+<label>Suite name<input name="name" maxlength="80" required></label>
+<label>Prompt<textarea name="prompt" maxlength="2000" required></textarea></label>
+<button>Save suite</button> Same name updates the saved prompt.
+</form>
+<h2>Record a comparison</h2>
+<p>Paste both outputs for the selected saved prompt. Cards are shuffled. Remove identifying text first.</p>
+<form id="run">
+<div class="grid" id="inputs"></div>
+<button class="primary">Shuffle &amp; open blind matchup</button>
+</form>
+</section>
+<section id="export" hidden>
+<h2>Export Scorecard</h2>
+<div class="row"><select id="format" aria-label="Format"><option value="markdown">Markdown</option><option value="json">JSON</option></select>
+<a id="download">Download scorecard ↓</a></div>
+<label>Ranked models · voted results only<textarea id="preview" readonly rows="18"></textarea></label>
+</section>
+</main>
+<footer>ROCKO MODEL ARENA &nbsp; / &nbsp; 0.1.0 &nbsp; · &nbsp; Private storage &nbsp; · &nbsp; Starter runs are illustrative</footer>
+</body></html>
