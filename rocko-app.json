@@ -4,9 +4,9 @@
   "name": "Rocko Model Arena",
   "version": "0.1.0",
   "description": "Compare responses blind, vote on prompt suites and export local Elo scorecards.",
-  "tier": 1,
+  "tier": 2,
   "uses_rocko_components": [],
-  "isolate_from_shared": false,
+  "isolate_from_shared": true,
   "python": {
     "version": "3.14.7",
     "entrypoint": "src/main.py",

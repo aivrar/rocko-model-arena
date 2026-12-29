@@ -26,7 +26,9 @@ class TestArena(unittest.TestCase):
 
     def test_contract(self):
         manifest = json.loads((ROOT / "rocko-app.json").read_text())
-        assert manifest["tier"] == manifest["schema_version"] == 1
+        assert manifest["schema_version"] == 1
+        assert manifest["tier"] == 2
+        assert manifest["isolate_from_shared"] is True
         assert manifest["permissions"] == ["data.read", "data.write"]
         assert manifest["python"] == dict(version="3.14.7", entrypoint="src/main.py", requirements=[], allow_source_builds=False)
         assert len(manifest["description"]) <= 160

@@ -1,6 +1,6 @@
 # Rocko Model Arena
 
-A Tier 1 Rocko Canvas app for comparing two saved model responses. Python 3.11+ and SQLite 3.35+ via the standard library. No package installation, GPU, network or model credentials required at runtime.
+A zero-dependency Rocko Canvas app for comparing two saved model responses. Python 3.11+ and SQLite 3.35+ via the standard library (`requirements: []`). No third-party package installation, GPU, network or model credentials required at runtime.
 
 Open the root manifest in Rocko and launch the Canvas view. The first normal call initializes a private arena.sqlite3 in the app data directory. Four fictional starter comparisons demonstrate the workflow. Their metrics and judgments are illustrative. Delete them individually for a clean experiment. Emptying the arena preserves suites and does not restore the samples.
 
