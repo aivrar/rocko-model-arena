@@ -8,6 +8,14 @@ def connect(data_dir, read_only=False):
     root = Path(data_dir or Path.home() / ".rocko-model-arena")
     path = root / "arena.sqlite3"
     if read_only:
+        if not path.exists():
+            # Fresh install before first data.write tool: serve deterministic in-memory starter preview.
+            db = sqlite3.connect(":memory:")
+            db.row_factory = sqlite3.Row
+            db.execute("PRAGMA foreign_keys=ON")
+            initialize(db)
+            db.commit()
+            return db
         db = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)
     else:
         root.mkdir(parents=True, exist_ok=True, mode=0o700)

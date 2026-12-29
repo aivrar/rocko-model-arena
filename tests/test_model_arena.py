@@ -104,6 +104,11 @@ class TestArena(unittest.TestCase):
     def test_string_id(self):
         self.check_invalid_vote(dict(matchup_id="4", vote="b"))
 
+    def test_read_only_fresh_install_preview(self):
+        res = main.invoke("arena_overview", {}, context={"data_dir": str(self.tmp_path), "read_only": True})
+        assert res == dict(ok=True, suites=4, matchups=4, voted=3, blind=1)
+        assert not (self.tmp_path / "arena.sqlite3").exists()
+
     def test_cli(self):
         call, tmp_path = self.call, self.tmp_path
         for n in range(10):

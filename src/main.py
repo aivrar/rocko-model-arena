@@ -15,8 +15,11 @@ MAX_STDIN_BYTES = 4 * 1024 * 1024
 
 def invoke(tool, arguments=None, context=None, *, data_dir=None, default_actor=None):
     context = context or {}
-    if data_dir is None and context.get("db_path"):
-        data_dir = Path(context["db_path"]).parent
+    if data_dir is None:
+        if context.get("data_dir"):
+            data_dir = Path(context["data_dir"])
+        elif context.get("db_path"):
+            data_dir = Path(context["db_path"]).parent
     return handle_tool(tool, arguments, data_dir=data_dir, read_only=context.get("read_only", False))
 
 
