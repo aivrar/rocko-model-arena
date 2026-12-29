@@ -137,12 +137,10 @@
         "properties": {
           "name": {
             "type": "string",
-            "minLength": 1,
             "maxLength": 80
           },
           "prompt": {
             "type": "string",
-            "minLength": 1,
             "maxLength": 2000
           }
         },
@@ -244,12 +242,10 @@
                   "properties": {
                     "model": {
                       "type": "string",
-                      "minLength": 1,
                       "maxLength": 100
                     },
                     "response": {
                       "type": "string",
-                      "minLength": 1,
                       "maxLength": 7000
                     },
                     "local": {
@@ -276,12 +272,10 @@
                   "properties": {
                     "model": {
                       "type": "string",
-                      "minLength": 1,
                       "maxLength": 100
                     },
                     "response": {
                       "type": "string",
-                      "minLength": 1,
                       "maxLength": 7000
                     },
                     "local": {
@@ -346,12 +340,10 @@
             "properties": {
               "model": {
                 "type": "string",
-                "minLength": 1,
                 "maxLength": 100
               },
               "response": {
                 "type": "string",
-                "minLength": 1,
                 "maxLength": 7000
               },
               "local": {
@@ -382,12 +374,10 @@
             "properties": {
               "model": {
                 "type": "string",
-                "minLength": 1,
                 "maxLength": 100
               },
               "response": {
                 "type": "string",
-                "minLength": 1,
                 "maxLength": 7000
               },
               "local": {
@@ -456,12 +446,10 @@
                 "properties": {
                   "model": {
                     "type": "string",
-                    "minLength": 1,
                     "maxLength": 100
                   },
                   "response": {
                     "type": "string",
-                    "minLength": 1,
                     "maxLength": 7000
                   },
                   "local": {
@@ -488,12 +476,10 @@
                 "properties": {
                   "model": {
                     "type": "string",
-                    "minLength": 1,
                     "maxLength": 100
                   },
                   "response": {
                     "type": "string",
-                    "minLength": 1,
                     "maxLength": 7000
                   },
                   "local": {
@@ -599,12 +585,10 @@
                 "properties": {
                   "model": {
                     "type": "string",
-                    "minLength": 1,
                     "maxLength": 100
                   },
                   "response": {
                     "type": "string",
-                    "minLength": 1,
                     "maxLength": 7000
                   },
                   "local": {
@@ -631,12 +615,10 @@
                 "properties": {
                   "model": {
                     "type": "string",
-                    "minLength": 1,
                     "maxLength": 100
                   },
                   "response": {
                     "type": "string",
-                    "minLength": 1,
                     "maxLength": 7000
                   },
                   "local": {
