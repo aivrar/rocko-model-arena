@@ -8,6 +8,7 @@
   "uses_rocko_components": [],
   "isolate_from_shared": false,
   "python": {
+    "version": "3.11",
     "entrypoint": "src/main.py",
     "requirements": [],
     "allow_source_builds": false
