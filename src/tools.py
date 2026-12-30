@@ -70,9 +70,11 @@ def markdown(rows):
 
 
 def page(rows, total, render):
-    while rows and len(encode(render(rows))) > 34500:
+    rendered = render(rows)
+    while rows and len(encode({"ok": True, "total": total, **rendered})) > 34500:
         rows.pop()
-    return dict(total=total, **render(rows))
+        rendered = render(rows)
+    return dict(total=total, **rendered)
 
 
 def execute(db, name, args):

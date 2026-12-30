@@ -2,7 +2,7 @@
   "schema_version": 1,
   "app_id": "rocko-model-arena",
   "name": "Rocko Model Arena",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Compare responses blind, vote on prompt suites and export local Elo scorecards.",
   "tier": 2,
   "uses_rocko_components": [],

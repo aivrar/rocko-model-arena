@@ -75,9 +75,10 @@ def leaderboard(db):
         pair = []
         for key in ("a", "b"):
             side = json.loads(row[key])
-            name = side["model"]
-            item = stats.setdefault(name, dict(model=name, elo=1500., games=0, wins=0,
-                                                ties=0, local=True, tps=0, latency_ms=0))
+            name = side["model"].strip()
+            canonical = name.casefold()
+            item = stats.setdefault(canonical, dict(model=name, elo=1500., games=0, wins=0,
+                                                    ties=0, local=True, tps=0, latency_ms=0))
             item["games"] += 1
             item["wins"] += row["vote"] == key
             item["ties"] += row["vote"] == "tie"
