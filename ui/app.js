@@ -9,6 +9,7 @@ let matches = []
 let suites = []
 let activePanel = 'arena'
 let busy = false
+let pendingView = null
 let selectedRubricTags = new Set()
 let draftNote = ''
 let draftMatchId
@@ -29,10 +30,31 @@ function show(panel) {
   }
 }
 
+async function loadPanel(panel) {
+  show(panel)
+  el('remove').textContent = 'Delete'
+  if (panel === 'board') await board()
+  if (panel === 'h2h') await renderHeadToHead()
+  if (panel === 'export') await scorecard()
+  if (panel === 'arena' && !suites.length) await refresh()
+}
+
+function navigateTo(panel) {
+  if (busy) {
+    pendingView = panel
+    return
+  }
+  return action(() => loadPanel(panel))
+}
+
 async function action(work) {
   if (busy) return
   busy = true
-  document.querySelector('main').inert = true
+  const view = document.querySelector?.('main')
+  if (view) {
+    view.inert = true
+    view.setAttribute('aria-busy', 'true')
+  }
   el('error').textContent = ''
   el('notice').textContent = ''
   try {
@@ -40,8 +62,16 @@ async function action(work) {
   } catch (err) {
     el('error').textContent = err.message
   } finally {
-    document.querySelector('main').inert = false
+    if (view) {
+      view.inert = false
+      view.setAttribute('aria-busy', 'false')
+    }
     busy = false
+    if (pendingView !== null) {
+      const nextPanel = pendingView
+      pendingView = null
+      action(() => loadPanel(nextPanel))
+    }
   }
 }
 
@@ -492,15 +522,7 @@ el('suites').onchange = fillSuite
 el('h2h-rubric').onchange = () => action(renderHeadToHead)
 
 for (const tab of tabs) {
-  tab.onclick = () => action(async () => {
-    const panel = tab.dataset.panel
-    show(panel)
-    el('remove').textContent = 'Delete'
-    if (panel === 'board') await board()
-    if (panel === 'h2h') await renderHeadToHead()
-    if (panel === 'export') await scorecard()
-    if (panel === 'arena' && !suites.length) await refresh()
-  })
+  tab.onclick = () => navigateTo(tab.dataset.panel)
 }
 
 document.addEventListener('keydown', event => {

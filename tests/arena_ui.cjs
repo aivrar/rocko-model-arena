@@ -3,12 +3,16 @@ const fs = require('node:fs')
 const vm = require('node:vm')
 
 // Run the actual UI handlers against a minimal DOM and a paged bridge.
-function element() {
+function element(extra = {}) {
+  const attrs = new Map()
   return {
-    children: [], value: '',
+    children: [], value: '', dataset: {}, hidden: false, inert: false,
     append(...items) { this.children.push(...items) },
     replaceChildren(...items) { this.children = items },
-    setAttribute() {}, addEventListener() {},
+    setAttribute(k, v) { attrs.set(k, String(v)) },
+    getAttribute(k) { return attrs.get(k) ?? null },
+    addEventListener() {},
+    ...extra,
   }
 }
 const elements = new Map()
@@ -16,17 +20,31 @@ function getElementById(id) {
   if (!elements.has(id)) elements.set(id, element())
   return elements.get(id)
 }
+const mainEl = element()
+const navTabs = ['arena', 'board', 'h2h', 'runs', 'export'].map(panel => element({dataset: {panel}}))
 let keydown
 const document = {
-  getElementById, createElement: element, createTextNode: String,
-  querySelectorAll: () => [],
+  getElementById, createElement: () => element(), createTextNode: String,
+  querySelector: sel => sel === 'main' ? mainEl : null,
+  querySelectorAll: sel => sel === 'nav button' ? navTabs : [],
   addEventListener(type, fn) { if (type === 'keydown') keydown = fn },
 }
-const invoke = async (tool, {offset}) => ({
-  models: ['A', offset ? 'C' : 'B'], total: 2, total_matchups: 2,
-  pairs: [{model_a: 'A', model_b: offset ? 'C' : 'B', games: 1,
-    a_wins: 0, b_wins: 0, ties: 1, a_win_rate: 0.5}],
-})
+
+let releasePending = null
+const invokedTools = []
+const invoke = async (tool, args = {}) => {
+  invokedTools.push(tool)
+  if (tool === 'leaderboard_get') {
+    await new Promise(resolve => { releasePending = resolve })
+    return {leaderboard: [], total: 0}
+  }
+  const offset = args.offset || 0
+  return {
+    models: ['A', offset ? 'C' : 'B'], total: 2, total_matchups: 2,
+    pairs: [{model_a: 'A', model_b: offset ? 'C' : 'B', games: 1,
+      a_wins: 0, b_wins: 0, ties: 1, a_win_rate: 0.5}],
+  }
+}
 const source = fs.readFileSync('ui/app.js', 'utf8')
   .replace(/^import .*$/m, '').replace('action(() => refresh())', '')
 const votes = []
@@ -38,7 +56,35 @@ async function test() {
   const table = getElementById('h2h-matrix').children[0]
   assert.equal(table.children[1].children.length, 3)
   assert.equal(table.children[1].children[2].children[1].className, 'h2h-even')
+
+  // Verify busy tab navigation queues & coalesces pendingView and manages aria-busy + inert
+  invokedTools.length = 0
+  const boardTab = navTabs.find(t => t.dataset.panel === 'board')
+  const runsTab = navTabs.find(t => t.dataset.panel === 'runs')
+  const h2hTab = navTabs.find(t => t.dataset.panel === 'h2h')
+
+  const firstNav = boardTab.onclick()
+  assert.equal(mainEl.inert, true)
+  assert.equal(mainEl.getAttribute('aria-busy'), 'true')
+
+  // Click two tabs while busy: first 'runs', then 'h2h' -> must coalesce to 'h2h' (no dropped click!)
+  runsTab.onclick()
+  h2hTab.onclick()
+  assert.equal(vm.runInContext('pendingView', context), 'h2h')
+
+  // Release the in-flight leaderboard fetch and wait for queued h2h navigation to settle
+  releasePending()
+  await firstNav
+  await new Promise(resolve => setTimeout(resolve, 20))
+  assert.equal(vm.runInContext('activePanel', context), 'h2h')
+  assert.equal(vm.runInContext('pendingView', context), null)
+  assert.equal(mainEl.inert, false)
+  assert.equal(mainEl.getAttribute('aria-busy'), 'false')
+  assert.deepEqual(invokedTools, ['leaderboard_get', 'head_to_head', 'head_to_head'])
+
+  // Switch back to arena before testing keyboard voting shortcuts
   vm.runInContext(`
+    show('arena')
     matches = [1, 2].map(id => ({id, blind: true, a: {}, b: {}}))
     el('matches').value = '1'
     battle()

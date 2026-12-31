@@ -172,11 +172,32 @@ class TestWave4ArenaFixes(unittest.TestCase):
         self.assertNotIn("alpha&#45;one", exported_md)
         self.assertNotIn("BETA&#45;TWO", exported_md)
 
-    def test_version_bumped_to_0_2_0(self):
+    def test_version_bumped_to_0_2_1(self):
         manifest = json.loads((ROOT / "rocko-app.json").read_text("utf8"))
-        self.assertEqual(manifest["version"], "0.2.0")
+        self.assertEqual(manifest["version"], "0.2.1")
         html = (ROOT / "ui" / "index.html").read_text("utf8")
-        self.assertIn("0.2.0", html)
+        self.assertIn("0.2.1", html)
+
+    def test_nav_queues_pending_view_and_sets_aria_busy(self):
+        import shutil
+        import subprocess
+
+        js = (ROOT / "ui" / "app.js").read_text("utf8")
+        self.assertIn("let pendingView = null", js)
+        self.assertIn("view.setAttribute('aria-busy', 'true')", js)
+        self.assertIn("view.setAttribute('aria-busy', 'false')", js)
+        self.assertIn("pendingView = panel", js)
+        self.assertIn("const nextPanel = pendingView", js)
+        node = shutil.which("node")
+        if node:
+            proc = subprocess.run(
+                [node, str(ROOT / "tests" / "arena_ui.cjs")],
+                cwd=str(ROOT),
+                capture_output=True,
+                text=True,
+                timeout=20,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr or proc.stdout)
 
 
 if __name__ == "__main__":

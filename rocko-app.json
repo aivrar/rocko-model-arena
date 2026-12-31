@@ -2,7 +2,7 @@
   "schema_version": 1,
   "app_id": "rocko-model-arena",
   "name": "Rocko Model Arena",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Blind A/B AI evals with rubric tags, Elo + 95% Wilson CI leaderboards, head-to-head matrix, batch import and scorecards.",
   "tier": 2,
   "uses_rocko_components": [],
