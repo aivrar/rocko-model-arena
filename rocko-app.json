@@ -2,8 +2,8 @@
   "schema_version": 1,
   "app_id": "rocko-model-arena",
   "name": "Rocko Model Arena",
-  "version": "0.1.1",
-  "description": "Compare responses blind, vote on prompt suites and export local Elo scorecards.",
+  "version": "0.2.0",
+  "description": "Blind A/B AI evals with rubric tags, Elo + 95% Wilson CI leaderboards, head-to-head matrix, batch import and scorecards.",
   "tier": 2,
   "uses_rocko_components": [],
   "isolate_from_shared": true,
@@ -260,6 +260,15 @@
                       "type": "number",
                       "minimum": 0,
                       "maximum": 10000000
+                    },
+                    "family": {
+                      "type": "string",
+                      "maxLength": 60
+                    },
+                    "cost_per_1k_tok": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1000
                     }
                   },
                   "additionalProperties": false,
@@ -290,6 +299,15 @@
                       "type": "number",
                       "minimum": 0,
                       "maximum": 10000000
+                    },
+                    "family": {
+                      "type": "string",
+                      "maxLength": 60
+                    },
+                    "cost_per_1k_tok": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1000
                     }
                   },
                   "additionalProperties": false,
@@ -304,6 +322,25 @@
                     "b",
                     "tie"
                   ]
+                },
+                "rubric_tags": {
+                  "type": "array",
+                  "maxItems": 6,
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "accuracy",
+                      "reasoning",
+                      "code",
+                      "clarity",
+                      "concise",
+                      "style"
+                    ]
+                  }
+                },
+                "note": {
+                  "type": "string",
+                  "maxLength": 500
                 },
                 "blind": {
                   "type": "boolean"
@@ -321,7 +358,7 @@
     },
     {
       "name": "matchup_record",
-      "description": "Record two responses in random order.",
+      "description": "Record two responses in random order with optional family and cost metadata.",
       "handler": "python",
       "permissions": [
         "data.read",
@@ -358,6 +395,15 @@
                 "type": "number",
                 "minimum": 0,
                 "maximum": 10000000
+              },
+              "family": {
+                "type": "string",
+                "maxLength": 60
+              },
+              "cost_per_1k_tok": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000
               }
             },
             "additionalProperties": false,
@@ -392,6 +438,15 @@
                 "type": "number",
                 "minimum": 0,
                 "maximum": 10000000
+              },
+              "family": {
+                "type": "string",
+                "maxLength": 60
+              },
+              "cost_per_1k_tok": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000
               }
             },
             "additionalProperties": false,
@@ -464,6 +519,15 @@
                     "type": "number",
                     "minimum": 0,
                     "maximum": 10000000
+                  },
+                  "family": {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "cost_per_1k_tok": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000
                   }
                 },
                 "additionalProperties": false,
@@ -494,6 +558,15 @@
                     "type": "number",
                     "minimum": 0,
                     "maximum": 10000000
+                  },
+                  "family": {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "cost_per_1k_tok": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000
                   }
                 },
                 "additionalProperties": false,
@@ -509,6 +582,25 @@
                   "tie"
                 ]
               },
+              "rubric_tags": {
+                "type": "array",
+                "maxItems": 6,
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "accuracy",
+                    "reasoning",
+                    "code",
+                    "clarity",
+                    "concise",
+                    "style"
+                  ]
+                }
+              },
+              "note": {
+                "type": "string",
+                "maxLength": 500
+              },
               "blind": {
                 "type": "boolean"
               }
@@ -521,7 +613,7 @@
     },
     {
       "name": "matchup_vote",
-      "description": "Cast a final vote and reveal both models.",
+      "description": "Cast a final vote with optional rubric tags and note, revealing both models.",
       "handler": "python",
       "permissions": [
         "data.read",
@@ -542,6 +634,25 @@
               "b",
               "tie"
             ]
+          },
+          "rubric_tags": {
+            "type": "array",
+            "maxItems": 6,
+            "items": {
+              "type": "string",
+              "enum": [
+                "accuracy",
+                "reasoning",
+                "code",
+                "clarity",
+                "concise",
+                "style"
+              ]
+            }
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500
           }
         },
         "additionalProperties": false,
@@ -603,6 +714,15 @@
                     "type": "number",
                     "minimum": 0,
                     "maximum": 10000000
+                  },
+                  "family": {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "cost_per_1k_tok": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000
                   }
                 },
                 "additionalProperties": false,
@@ -633,6 +753,15 @@
                     "type": "number",
                     "minimum": 0,
                     "maximum": 10000000
+                  },
+                  "family": {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "cost_per_1k_tok": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000
                   }
                 },
                 "additionalProperties": false,
@@ -647,6 +776,25 @@
                   "b",
                   "tie"
                 ]
+              },
+              "rubric_tags": {
+                "type": "array",
+                "maxItems": 6,
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "accuracy",
+                    "reasoning",
+                    "code",
+                    "clarity",
+                    "concise",
+                    "style"
+                  ]
+                }
+              },
+              "note": {
+                "type": "string",
+                "maxLength": 500
               },
               "blind": {
                 "type": "boolean"
@@ -707,7 +855,7 @@
     },
     {
       "name": "leaderboard_get",
-      "description": "Rank models by replayed Elo.",
+      "description": "Rank models by replayed Elo with 95% Wilson win-rate CI and efficiency score.",
       "handler": "python",
       "permissions": [
         "data.read"
@@ -758,8 +906,26 @@
                 "wins": {
                   "type": "integer"
                 },
+                "losses": {
+                  "type": "integer"
+                },
                 "ties": {
                   "type": "integer"
+                },
+                "win_rate": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "ci_low": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "ci_high": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
                 },
                 "tps": {
                   "type": "number",
@@ -771,8 +937,21 @@
                   "minimum": 0,
                   "maximum": 10000000
                 },
+                "efficiency_score": {
+                  "type": "number",
+                  "minimum": 0
+                },
                 "local": {
                   "type": "boolean"
+                },
+                "family": {
+                  "type": "string",
+                  "maxLength": 60
+                },
+                "cost_per_1k_tok": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000
                 }
               },
               "additionalProperties": false
@@ -839,6 +1018,293 @@
           },
           "count": {
             "type": "integer"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "head_to_head",
+      "description": "Return pairwise model win/loss/tie matrix across voted matchups.",
+      "handler": "python",
+      "permissions": [
+        "data.read"
+      ],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "rubric_tag": {
+            "type": "string",
+            "enum": [
+              "accuracy",
+              "reasoning",
+              "code",
+              "clarity",
+              "concise",
+              "style"
+            ]
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000
+          }
+        },
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "models": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "pairs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "model_a": {
+                  "type": "string"
+                },
+                "model_b": {
+                  "type": "string"
+                },
+                "games": {
+                  "type": "integer"
+                },
+                "a_wins": {
+                  "type": "integer"
+                },
+                "b_wins": {
+                  "type": "integer"
+                },
+                "ties": {
+                  "type": "integer"
+                },
+                "a_win_rate": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "total_matchups": {
+            "type": "integer"
+          },
+          "rubric_tag": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "batch_import",
+      "description": "Import up to 100 prompt suites and/or blind matchups atomically from JSON items.",
+      "handler": "python",
+      "permissions": [
+        "data.read",
+        "data.write"
+      ],
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "suites": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                "prompt": {
+                  "type": "string",
+                  "maxLength": 2000
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "prompt"
+              ]
+            }
+          },
+          "matchups": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "properties": {
+                "suite_id": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "suite_name": {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                "a": {
+                  "type": "object",
+                  "properties": {
+                    "model": {
+                      "type": "string",
+                      "maxLength": 100
+                    },
+                    "response": {
+                      "type": "string",
+                      "maxLength": 7000
+                    },
+                    "local": {
+                      "type": "boolean"
+                    },
+                    "tps": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 10000000
+                    },
+                    "latency_ms": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 10000000
+                    },
+                    "family": {
+                      "type": "string",
+                      "maxLength": 60
+                    },
+                    "cost_per_1k_tok": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1000
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "model",
+                    "response",
+                    "local",
+                    "tps",
+                    "latency_ms"
+                  ]
+                },
+                "b": {
+                  "type": "object",
+                  "properties": {
+                    "model": {
+                      "type": "string",
+                      "maxLength": 100
+                    },
+                    "response": {
+                      "type": "string",
+                      "maxLength": 7000
+                    },
+                    "local": {
+                      "type": "boolean"
+                    },
+                    "tps": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 10000000
+                    },
+                    "latency_ms": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 10000000
+                    },
+                    "family": {
+                      "type": "string",
+                      "maxLength": 60
+                    },
+                    "cost_per_1k_tok": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1000
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "model",
+                    "response",
+                    "local",
+                    "tps",
+                    "latency_ms"
+                  ]
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "a",
+                "b"
+              ]
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "suites_imported": {
+            "type": "integer"
+          },
+          "matchups_imported": {
+            "type": "integer"
+          },
+          "suite_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "matchup_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
           }
         },
         "additionalProperties": false

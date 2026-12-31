@@ -172,11 +172,11 @@ class TestWave4ArenaFixes(unittest.TestCase):
         self.assertNotIn("alpha&#45;one", exported_md)
         self.assertNotIn("BETA&#45;TWO", exported_md)
 
-    def test_version_bumped_to_0_1_1(self):
+    def test_version_bumped_to_0_2_0(self):
         manifest = json.loads((ROOT / "rocko-app.json").read_text("utf8"))
-        self.assertEqual(manifest["version"], "0.1.1")
+        self.assertEqual(manifest["version"], "0.2.0")
         html = (ROOT / "ui" / "index.html").read_text("utf8")
-        self.assertIn("0.1.1", html)
+        self.assertIn("0.2.0", html)
 
 
 if __name__ == "__main__":

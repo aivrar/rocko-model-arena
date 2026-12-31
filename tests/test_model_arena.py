@@ -43,8 +43,8 @@ class TestArena(unittest.TestCase):
         for tool in manifest["tools"]:
             check(tool["input_schema"])
             names.add(tool["name"])
-        assert len(names) == len(manifest["tools"]) == 9
-        assert names == set(re.findall(r"^## (\w+)$", (ROOT / "docs/SKILL.md").read_text(), re.M))
+        assert len(names) == len(manifest["tools"]) == 11
+        assert names == set(re.findall(r"^## (\w+)$", (ROOT / "docs/SKILL.md").read_text("utf8"), re.M))
         assert names == set(main.TOOLS)
 
     def test_seed(self):

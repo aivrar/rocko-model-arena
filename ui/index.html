@@ -9,48 +9,104 @@
 <script type="module" src="app.js"></script>
 </head>
 <body>
-<header><div><small>ROCKO / EVALUATION LAB</small><h1>Model Arena</h1></div>
-<span id="counts">Connecting to Canvas…</span></header>
+<header>
+  <div><small>ROCKO / EVALUATION LAB</small><h1>Model Arena</h1></div>
+  <span id="counts" class="tabular">Connecting to Canvas…</span>
+</header>
 <nav aria-label="Views">
-<button data-panel="arena">Blind Arena</button>
-<button data-panel="board">Elo Leaderboard</button>
-<button data-panel="runs">Prompt Suites &amp; New Run</button>
-<button data-panel="export">Export Scorecard</button>
+  <button type="button" data-panel="arena">Blind Arena</button>
+  <button type="button" data-panel="board">Elo Leaderboard</button>
+  <button type="button" data-panel="h2h">Head-to-Head Matrix</button>
+  <button type="button" data-panel="runs">Prompt Suites &amp; New Run</button>
+  <button type="button" data-panel="export">Export Scorecard</button>
 </nav>
 <p role="alert" id="error"></p>
+<p role="status" id="notice" aria-live="polite"></p>
 <main>
-<section id="arena">
-<div class="row"><select id="matches" aria-label="Matchup"></select>
-<label><input type="checkbox" id="diff"> Highlight unique words</label>
-<button id="remove">Delete</button></div>
-<div id="battle"></div>
-</section>
-<section id="board" hidden>
-<h2>Elo Leaderboard</h2>
-<p>Base 1500 · K 32 · Mean speed and latency across judged runs</p>
-<div id="ranks"></div>
-</section>
-<section id="runs" hidden>
-<h2>Prompt Suites &amp; New Run</h2>
-<label>Saved prompt<select id="suites"></select></label>
-<form id="suite">
-<label>Suite name<input name="name" maxlength="80" required></label>
-<label>Prompt<textarea name="prompt" maxlength="2000" required></textarea></label>
-<button>Save suite</button> Same name updates the saved prompt.
-</form>
-<h2>Record a comparison</h2>
-<p>Paste both outputs for the selected saved prompt. Cards are shuffled. Remove identifying text first.</p>
-<form id="run">
-<div class="grid" id="inputs"></div>
-<button class="primary">Shuffle &amp; open blind matchup</button>
-</form>
-</section>
-<section id="export" hidden>
-<h2>Export Scorecard</h2>
-<div class="row"><select id="format" aria-label="Format"><option value="markdown">Markdown</option><option value="json">JSON</option></select>
-<a id="download">Download scorecard ↓</a></div>
-<label>Ranked models · voted results only<textarea id="preview" readonly rows="18"></textarea></label>
-</section>
+  <section id="arena">
+    <div class="row">
+      <select id="matches" aria-label="Matchup"></select>
+      <label class="inline-check"><input type="checkbox" id="diff"> Highlight unique words</label>
+      <button type="button" id="remove">Delete</button>
+    </div>
+    <div id="battle"></div>
+  </section>
+
+  <section id="board" hidden>
+    <h2>Elo Leaderboard</h2>
+    <p>Base 1500 · K 32 · 95% Wilson win-rate CI · Efficiency = mean tok/s per second of latency</p>
+    <div id="ranks"></div>
+  </section>
+
+  <section id="h2h" hidden>
+    <div class="row">
+      <div>
+        <h2>Head-to-Head Matrix</h2>
+        <p id="h2h-meta">Pairwise model win–loss–tie records across all judged matchups.</p>
+      </div>
+      <label class="compact-label">Filter rubric
+        <select id="h2h-rubric" aria-label="Filter head-to-head by rubric criterion">
+          <option value="">All criteria</option>
+          <option value="accuracy">Accuracy</option>
+          <option value="reasoning">Reasoning</option>
+          <option value="code">Code</option>
+          <option value="clarity">Clarity</option>
+          <option value="concise">Concise</option>
+          <option value="style">Style</option>
+        </select>
+      </label>
+    </div>
+    <div id="h2h-matrix" class="table-wrap"></div>
+    <div id="h2h-pairs" class="pair-list"></div>
+  </section>
+
+  <section id="runs" hidden>
+    <h2>Prompt Suites &amp; New Run</h2>
+    <div class="suite-filter-bar">
+      <label class="grow">Search suites
+        <input id="suite-filter" type="search" maxlength="80" placeholder="Filter by suite name or prompt text…">
+      </label>
+      <span id="suite-filter-count" class="badge tabular">0 suites</span>
+    </div>
+    <label>Saved prompt<select id="suites"></select></label>
+    <form id="suite">
+      <label>Suite name<input name="name" maxlength="80" required></label>
+      <label>Prompt<textarea name="prompt" maxlength="2000" required></textarea></label>
+      <div class="row-start">
+        <button type="submit">Save suite</button>
+        <span class="hint">Same name updates the saved prompt.</span>
+      </div>
+    </form>
+    <h2>Record a comparison</h2>
+    <p>Paste both outputs for the selected saved prompt. Cards are shuffled. Remove identifying text first.</p>
+    <form id="run">
+      <div class="grid" id="inputs"></div>
+      <button type="submit" class="primary">Shuffle &amp; open blind matchup</button>
+    </form>
+    <details id="batch-panel" class="batch-box">
+      <summary>Batch Import JSON (up to 100 suites &amp; blind matchups)</summary>
+      <p>Paste structured JSON with optional <code>suites</code> and/or <code>matchups</code> arrays. Imported matchups are shuffled automatically.</p>
+      <form id="batch-form">
+        <label>Batch JSON payload
+          <textarea id="batch-json" name="payload" rows="7" placeholder='{"suites":[{"name":"SQL","prompt":"Write a CTE"}],"matchups":[{"suite_name":"SQL","a":{"model":"Model A","response":"...","local":true,"tps":80,"latency_ms":120},"b":{"model":"Model B","response":"...","local":false,"tps":110,"latency_ms":350}}]}'></textarea>
+        </label>
+        <button type="submit">Import batch</button>
+      </form>
+    </details>
+  </section>
+
+  <section id="export" hidden>
+    <h2>Export Scorecard</h2>
+    <div class="row">
+      <select id="format" aria-label="Format">
+        <option value="markdown">Markdown</option>
+        <option value="json">JSON</option>
+      </select>
+      <a id="download">Download scorecard ↓</a>
+    </div>
+    <label>Ranked models · voted results only<textarea id="preview" readonly rows="18"></textarea></label>
+  </section>
 </main>
-<footer>ROCKO MODEL ARENA &nbsp; / &nbsp; 0.1.1 &nbsp; · &nbsp; Private storage &nbsp; · &nbsp; Starter runs are illustrative</footer>
-</body></html>
+<footer>ROCKO MODEL ARENA &nbsp; / &nbsp; 0.2.0 &nbsp; · &nbsp; Private storage &nbsp; · &nbsp; Starter runs are illustrative</footer>
+</body>
+</html>
